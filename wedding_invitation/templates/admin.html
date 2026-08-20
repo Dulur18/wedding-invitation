@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wedding Admin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin-bg">
+  <main class="admin-shell">
+    <header class="admin-top">
+      <div>
+        <p class="eyebrow">WEDDING ADMIN</p>
+        <h1>Kelola Undangan</h1>
+      </div>
+      <div class="admin-actions">
+        <a class="btn secondary" target="_blank" href="/">Lihat Website</a>
+        <a class="btn danger" href="{{ url_for('admin_logout') }}">Logout</a>
+      </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form class="admin-card" method="post" action="{{ url_for('admin_update') }}" enctype="multipart/form-data">
+      <h2>Data Undangan</h2>
+      <div class="form-grid">
+        <label>Nama panggilan wanita
+          <input name="bride_name" value="{{ settings.bride_name or '' }}">
+        </label>
+        <label>Nama panggilan pria
+          <input name="groom_name" value="{{ settings.groom_name or '' }}">
+        </label>
+        <label>Nama lengkap wanita
+          <input name="bride_full_name" value="{{ settings.bride_full_name or '' }}">
+        </label>
+        <label>Nama lengkap pria
+          <input name="groom_full_name" value="{{ settings.groom_full_name or '' }}">
+        </label>
+        <label>Tanggal
+          <input type="date" name="wedding_date" value="{{ settings.wedding_date or '' }}">
+        </label>
+        <label>Jam
+          <input name="wedding_time" value="{{ settings.wedding_time or '' }}">
+        </label>
+        <label>Nama lokasi
+          <input name="venue_name" value="{{ settings.venue_name or '' }}">
+        </label>
+        <label>Alamat
+          <input name="venue_address" value="{{ settings.venue_address or '' }}">
+        </label>
+        <label class="full">Google Maps URL
+          <input name="maps_url" value="{{ settings.maps_url or '' }}">
+        </label>
+        <label class="full">Teks pembuka
+          <textarea name="opening_text" rows="4">{{ settings.opening_text or '' }}</textarea>
+        </label>
+        <label class="full">Kisah kami
+          <textarea name="story_text" rows="5">{{ settings.story_text or '' }}</textarea>
+        </label>
+        <label>Bank
+          <input name="bank_name" value="{{ settings.bank_name or '' }}">
+        </label>
+        <label>No. rekening
+          <input name="bank_account" value="{{ settings.bank_account or '' }}">
+        </label>
+        <label>Nama pemilik rekening
+          <input name="bank_holder" value="{{ settings.bank_holder or '' }}">
+        </label>
+        <label>WhatsApp (format 628...)
+          <input name="whatsapp" value="{{ settings.whatsapp or '' }}">
+        </label>
+      </div>
+
+      <h2>Foto</h2>
+      <p class="hint">Format JPG/JPEG/PNG/WEBP, maksimum 8 MB per file.</p>
+      <div class="form-grid">
+        {% for field, label in [
+          ('hero_photo','Foto Cover/Hero'),
+          ('photo_1','Galeri 1'),
+          ('photo_2','Galeri 2'),
+          ('photo_3','Galeri 3'),
+          ('photo_4','Galeri 4')
+        ] %}
+        <label>{{ label }}
+          <input type="file" name="{{ field }}" accept=".jpg,.jpeg,.png,.webp">
+          {% if settings[field] %}
+            <small>Aktif: {{ settings[field] }}</small>
+          {% endif %}
+        </label>
+        {% endfor %}
+      </div>
+
+      <button class="btn" type="submit">Simpan Perubahan</button>
+    </form>
+
+    <section class="admin-card">
+      <h2>Daftar RSVP</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nama</th>
+              <th>Status</th>
+              <th>Tamu</th>
+              <th>Ucapan</th>
+              <th>Waktu</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+          {% for item in rsvps %}
+            <tr>
+              <td>{{ item.guest_name }}</td>
+              <td>{{ item.attendance }}</td>
+              <td>{{ item.guest_count }}</td>
+              <td>{{ item.message }}</td>
+              <td>{{ item.created_at }}</td>
+              <td>
+                <form method="post" action="{{ url_for('delete_rsvp', rsvp_id=item.id) }}">
+                  <button class="link-danger" type="submit">Hapus</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6">Belum ada RSVP.</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

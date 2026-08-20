@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ settings.bride_name }} & {{ settings.groom_name }} — Wedding Invitation</title>
+  <meta name="description" content="Undangan pernikahan {{ settings.bride_name }} dan {{ settings.groom_name }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <section class="hero" {% if settings.hero_photo %}style="background-image:linear-gradient(rgba(27,22,18,.45),rgba(27,22,18,.45)),url('{{ url_for('static', filename='uploads/' + settings.hero_photo) }}')"{% endif %}>
+    <div class="hero-content">
+      <p class="eyebrow">THE WEDDING OF</p>
+      <h1>{{ settings.bride_name }} <span>&</span> {{ settings.groom_name }}</h1>
+      <p class="date">{{ settings.wedding_date }}</p>
+      <div class="guest-card">
+        <small>Kepada Yth.</small>
+        <strong>{{ guest }}</strong>
+      </div>
+      <a class="btn" href="#invitation">Buka Undangan</a>
+    </div>
+  </section>
+
+  <main id="invitation">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <section class="section center">
+      <p class="eyebrow">SAVE THE DATE</p>
+      <h2>{{ settings.bride_name }} & {{ settings.groom_name }}</h2>
+      <p class="lead">{{ settings.opening_text }}</p>
+      <div class="couple-grid">
+        <div>
+          <h3>{{ settings.bride_full_name }}</h3>
+          <p>Mempelai Wanita</p>
+        </div>
+        <div class="amp">&</div>
+        <div>
+          <h3>{{ settings.groom_full_name }}</h3>
+          <p>Mempelai Pria</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section soft">
+      <div class="card center">
+        <p class="eyebrow">ACARA PERNIKAHAN</p>
+        <h2>{{ settings.wedding_date }}</h2>
+        <p><strong>{{ settings.wedding_time }}</strong></p>
+        <h3>{{ settings.venue_name }}</h3>
+        <p>{{ settings.venue_address }}</p>
+        {% if settings.maps_url %}
+          <a class="btn secondary" target="_blank" rel="noopener" href="{{ settings.maps_url }}">Buka Google Maps</a>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="center">
+        <p class="eyebrow">OUR MOMENTS</p>
+        <h2>Galeri</h2>
+      </div>
+      <div class="gallery">
+        {% for photo in [settings.photo_1, settings.photo_2, settings.photo_3, settings.photo_4] %}
+          {% if photo %}
+            <img src="{{ url_for('static', filename='uploads/' + photo) }}" alt="Wedding photo">
+          {% else %}
+            <div class="placeholder">Upload foto dari Admin</div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="section soft">
+      <div class="card center">
+        <p class="eyebrow">OUR STORY</p>
+        <h2>Kisah Kami</h2>
+        <p class="lead">{{ settings.story_text }}</p>
+      </div>
+    </section>
+
+    <section class="section" id="rsvp">
+      <div class="card form-card">
+        <div class="center">
+          <p class="eyebrow">RSVP</p>
+          <h2>Konfirmasi Kehadiran</h2>
+        </div>
+        <form method="post" action="{{ url_for('rsvp') }}">
+          <label>Nama
+            <input name="guest_name" required placeholder="Nama Anda">
+          </label>
+          <label>Kehadiran
+            <select name="attendance" required>
+              <option value="">Pilih</option>
+              <option>Hadir</option>
+              <option>Tidak Hadir</option>
+            </select>
+          </label>
+          <label>Jumlah tamu
+            <input type="number" name="guest_count" min="1" max="10" value="1">
+          </label>
+          <label>Ucapan
+            <textarea name="message" rows="4" placeholder="Tulis ucapan dan doa"></textarea>
+          </label>
+          <button class="btn" type="submit">Kirim RSVP</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="section soft">
+      <div class="card center">
+        <p class="eyebrow">WEDDING GIFT</p>
+        <h2>Tanda Kasih</h2>
+        <p>{{ settings.bank_name }} — {{ settings.bank_account }}</p>
+        <strong>a.n. {{ settings.bank_holder }}</strong>
+        {% if settings.whatsapp %}
+          <p><a class="text-link" href="https://wa.me/{{ settings.whatsapp }}" target="_blank" rel="noopener">Konfirmasi melalui WhatsApp</a></p>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Terima kasih atas doa dan kehadirannya.</p>
+    <strong>{{ settings.bride_name }} & {{ settings.groom_name }}</strong>
+  </footer>
+</body>
+</html>
